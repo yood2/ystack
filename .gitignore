@@ -1,0 +1,14 @@
+.runs/
+.venv/
+__pycache__/
+*.egg-info/
+build/
+dist/
+.ruff_cache/
+
+# Local planning and research history for this checkout only
+/PLAN.md
+/SPEC.md
+/PHASES.md
+/LIFECYCLE_PLAN.md
+/LIFECYCLE_RESEARCH.md

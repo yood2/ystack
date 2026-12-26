@@ -1,0 +1,118 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scope",
+    "lens",
+    "comments",
+    "lesson"
+  ],
+  "properties": {
+    "scope": {
+      "type": "string",
+      "enum": [
+        "inspected",
+        "empty",
+        "unavailable"
+      ]
+    },
+    "lens": {
+      "type": "string",
+      "minLength": 1
+    },
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "location",
+          "severity",
+          "claim",
+          "evidence",
+          "suggested_fix"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "correctness",
+              "reliability",
+              "security",
+              "requirements",
+              "maintainability",
+              "simplicity",
+              "usability"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "blocker",
+              "major",
+              "minor"
+            ]
+          },
+          "claim": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "type",
+              "trigger",
+              "expected",
+              "observed",
+              "reproduction"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "reproduced",
+                  "demonstrated",
+                  "plausible",
+                  "speculative"
+                ]
+              },
+              "trigger": {
+                "type": "string",
+                "minLength": 1
+              },
+              "expected": {
+                "type": "string",
+                "minLength": 1
+              },
+              "observed": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reproduction": {
+                "type": "string"
+              }
+            }
+          },
+          "suggested_fix": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "lesson": {
+      "type": "string"
+    }
+  }
+}

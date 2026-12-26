@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ystack-workflows"
+dynamic = ["version"]
+description = "Disk-backed adversarial engineering workflows for local and Herdr agents"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.scripts]
+wf = "workflows.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "workflows.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["workflows", "workflows.*"]
+
+[tool.setuptools.package-data]
+workflows = ["schemas/*.json", "prompts/*.md", "prompts/lenses/*.md"]
