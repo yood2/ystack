@@ -1,0 +1,3 @@
+interface:
+  display_name: "LeetCode Tutor"
+  short_description: "Get one hint at a time and log what blocked you"
