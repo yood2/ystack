@@ -171,11 +171,15 @@ class Run:
             else:
                 result = {"verdict": None, "reason": "Unchecked research.", "comments": [], "criteria": []}
 
-            if result["verdict"] == "REVISE" and wf.producer:
+            if result["verdict"] == "ESCALATE":
+                result["stop_cause"] = "unresolved"
+            elif result["verdict"] == "REVISE" and wf.producer:
                 pending = failure or outstanding(result)
-                if previous == pending or n == wf.max_iters:
-                    why = "No progress on consecutive attempts" if previous == pending else "Iteration limit reached"
-                    result.update(verdict="ESCALATE", reason=f"{why}. {result['reason']}")
+                stalled = previous == pending
+                if stalled or n == wf.max_iters:
+                    why = "No progress on consecutive attempts" if stalled else "Iteration limit reached"
+                    result.update(verdict="ESCALATE", reason=f"{why}. {result['reason']}",
+                                  stop_cause="stalled" if stalled else "iteration_limit")
                 previous = pending
             self.check_cancelled()
             save(self.step / "accepted.json", result)

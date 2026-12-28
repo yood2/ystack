@@ -65,8 +65,35 @@ class CliTests(ProjectTest):
         checked = self.command("research", "--dry-run", "--check")
         self.assertEqual(checked.returncode, 1)
         self.assertIn("ESCALATE", checked.stdout)
+        self.assertIn("This is a simulated escalation. No action is needed.", checked.stdout)
         self.assertFalse((self.home / "missing").exists())
         self.assertFalse((self.root / ".runs/lessons.md").exists())
+
+    def test_research_escalation_hands_off_missing_evidence_and_draft(self):
+        self.agent('''
+if role == "producer":
+    print("The repository defines defaults. The deployed value is unknown.")
+elif refuting:
+    data = answer()
+    if role == "factual_validity":
+        data["decisions"][0].update(decision="UNRESOLVED", reason="Deployed overrides are unavailable.",
+                                    evidence="Provide the effective retry limit in production.")
+        data["criteria"][-1].update(status="UNRESOLVED", evidence="Which deployment should the report cover?")
+    print(json.dumps(data))
+else:
+    items = [issue(claim="The report cannot establish deployed behavior")] if role == "accuracy" else []
+    print(json.dumps(answer(items)))
+''')
+        result = self.command("research", "--check", "Trace retries", "--criterion", "Identify deployed behavior")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        run = self.latest("research")
+        step = run / "iter_1"
+        for message in ("High-risk finding", "Before another pass", "Provide the effective retry limit in production.",
+                        "Which deployment should the report cover?", str(step / "RESEARCH.md")):
+            self.assertIn(message, result.stdout)
+        self.assertEqual(json.loads((step / "accepted.json").read_text())["stop_cause"], "unresolved")
+        self.assertFalse((self.root / "RESEARCH.md").exists())
+        self.assertFalse((run / "iter_2").exists())
 
     def start_writer_fixture(self):
         self.repository()
@@ -279,7 +306,11 @@ esac
         result = self.command("build", "edit", "--verify", check, "--max-iters", "5")
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("No progress", result.stdout)
+        self.assertIn("choose a different approach", result.stdout)
         run = self.latest("build")
+        self.assertIn(str(run / "iter_4/verify.log"), result.stdout)
+        self.assertIn(f"Continue in the edited checkout at `{self.root}`.", result.stdout)
+        self.assertEqual(json.loads((run / "iter_4/accepted.json").read_text())["stop_cause"], "stalled")
         self.assertEqual((run / "iter_1/verify.log").read_bytes(), b"\xfe")
         self.assertEqual((run / "iter_2/verify.log").read_bytes(), b"\xff")
         self.assertIn("\ufffd", (run / "iter_3/prompts/producer.md").read_text())
@@ -306,11 +337,13 @@ else:
         result = self.command("build", "edit", "--verify", check, "--max-iters", "3")
         self.assertEqual(result.returncode, 1, result.stderr)
         for text in ("ESCALATE", "Iteration limit", "Verification failed", "Awaiting reassessment",
-                     "iter_1/accepted.json", "loses data", "uncertain risk", "missing test"):
+                     "iter_1/accepted.json", "loses data", "uncertain risk", "missing test",
+                     "focused follow-up", "Verification exited with code 4", "iter_3/verify.log"):
             self.assertIn(text, result.stdout)
         self.assertNotIn("optional polish", result.stdout)
         run = self.latest("build")
         report = json.loads((run / "iter_3/accepted.json").read_text())
+        self.assertEqual(report["stop_cause"], "iteration_limit")
         self.assertEqual((report["comments"], report["criteria"]), ([], []))
         pending = report["awaiting_reassessment"]
         self.assertEqual(pending["source"], str(run / "iter_1/accepted.json"))

@@ -11,8 +11,8 @@ from dataclasses import replace
 from pathlib import Path
 
 from . import __version__
-from .configs import MULTIPHASE, WORKFLOWS
-from .decisions import LIMIT
+from .configs import MULTIPHASE, REFUTERS, WORKFLOWS
+from .decisions import LIMIT, key
 from .engine import Run
 
 
@@ -52,12 +52,40 @@ def parser():
     return cli
 
 
+def _handoff(run, report, path):
+    print("### Before another pass\n")
+    if run.args.dry_run:
+        print("This is a simulated escalation. No action is needed.\n")
+        return
+
+    guidance = {
+        "unresolved": "Resolve the missing evidence or decision described below.",
+        "stalled": "Diagnose the repeated problem below and choose a different approach.",
+        "iteration_limit": "Carry the remaining fixes below into a focused follow-up.",
+    }
+    print(guidance[report["stop_cause"]])
+    if code := run.meta.get("verify_exit"):
+        print(f"Verification exited with code {code}. See `{run.step / 'verify.log'}`.")
+    if run.wf.outputs:
+        drafts = ", ".join(f"`{run.step / name}`" for name in run.wf.outputs)
+        print(f"Continue from {drafts}.")
+    elif run.wf.producer:
+        print(f"Continue in the edited checkout at `{run.cwd}`.")
+    print(f"Decision details in `{path}`.\n")
+
+
 def _summary(run):
     path = run.step / "accepted.json"
     report = json.loads(path.read_text(encoding="utf-8"))
     print(f"\n## {run.wf.name.title()} — {report['verdict']}\n")
     if report.get("reason"):
         print(report["reason"], "\n")
+    if report["verdict"] == "ESCALATE":
+        _handoff(run, report, path)
+    judgments = {}
+    if report.get("stop_cause") == "unresolved":
+        audit = json.loads((run.step / "refuter.json").read_text(encoding="utf-8"))
+        judgments = {key(row): row for row in audit["decisions"] if row["decision"] == "UNRESOLVED"}
     if pending := report.get("awaiting_reassessment"):
         print(f"Awaiting reassessment from {pending['source']} (review skipped)\n")
     details = pending or report
@@ -76,6 +104,12 @@ def _summary(run):
         if proof["reproduction"]:
             print(f"  - Reproduction — `{proof['reproduction']}`")
         print(f"  - Suggested fix — {c['suggested_fix']}")
+        if judgment := judgments.get(key(c)):
+            for role in REFUTERS:
+                row = judgment[role]
+                label = role.replace("_", " ").capitalize()
+                print(f"  - {label} ({row['decision']}) — {row['reason']}")
+                print(f"    - {row['evidence']}")
     if len(advice) > LIMIT:
         print(f"Further advisory findings in {path} ({len(advice) - LIMIT} more).")
     if not report["comments"] and report["verdict"] == "PASS":

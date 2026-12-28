@@ -67,14 +67,33 @@ approval even with green tests.
 
 PASS can include advice. Show up to five optional suggestions. Always report
 material defects, unmet criteria and unresolved risks. REVISE on standalone
-review means changes are required. On ESCALATE, explain the uncertainty,
-stall or exhausted budget and identify the decision or evidence needed.
+review means changes are required.
 If verification skipped review, report any `awaiting_reassessment` findings
 and unmet criteria as last seen in the linked review. Their current status
 is unknown.
-Do not treat an unchecked research result as approved or restart an escalated
-run automatically. Exit 1 means revision or escalation, 2 indicates an input
-or execution error and 130 an interruption.
+Do not treat an unchecked research result as approved. Exit 1 means revision
+or escalation, 2 indicates an input or execution error and 130 an interruption.
+
+On ESCALATE, lead your reply with a handoff as soon as the run returns. For a
+dry run, say that the escalation is simulated and needs no action. Otherwise
+use the saved result and evidence to give the user these three things.
+
+- **What stopped the run** — Give the reason and the most important remaining
+  finding, unmet criterion or failed verification. Link the saved artifact
+  or edited checkout and the evidence.
+- **What I need from you** — Ask the smallest specific question that would
+  unblock the run. Request only evidence or decisions you cannot obtain
+  yourself. If you can investigate or apply a clear fix, say what you can
+  do when the user asks you to continue.
+- **What happens next** — Describe the focused correction or check you can
+  do with that answer. A stalled run needs a different approach. An exhausted
+  budget with a known fix needs a focused correction.
+
+Wait for the user's direction before starting another pass. Use their answer
+with the original intent, saved draft or edited checkout, and outstanding
+findings. Start a fresh run in the saved checkout for build, including a
+retained worktree if one was used. A fresh worktree at HEAD would omit the
+edits from the escalated run.
 
 An existing destination keeps the whole
 set in the iteration directory. After a publication failure or interruption,

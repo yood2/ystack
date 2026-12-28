@@ -68,6 +68,10 @@ Independently check EVERY mandatory criterion by its C-number, even when
 the candidate list is empty. Give concrete evidence for each. Use MET
 when satisfied, UNMET for a demonstrated gap with a clear correction,
 and UNRESOLVED if a human decision or unavailable evidence is essential.
+For UNMET criteria, name the smallest correction in evidence. For each
+UNRESOLVED finding or criterion, specify in evidence which check, missing
+input or decision would settle it. Say when the user needs to supply that
+input or make that decision.
 Assess the artifact itself even when a reviewer missed an important gap.
 Never infer success from the number of comments or a passing test suite.
 

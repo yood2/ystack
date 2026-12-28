@@ -191,6 +191,14 @@ The producer receives unmet criteria, up to five confirmed findings and any
 additional blockers. The reviewers start fresh. Refuters recheck outstanding
 claims, including confirmed duplicates and findings beyond the feedback limit.
 
+### When a workflow escalates
+
+`ESCALATE` ends the run. The CLI shows why it stopped, the evidence and the
+next step. In Codex, the ystack skill presents the handoff in chat, including the
+specific evidence or decision it needs from you. If the fix is already clear,
+you can tell Codex to continue with that fix. It uses the saved draft or edited
+checkout and the remaining issues for a focused follow-up.
+
 ## Agents and execution
 
 Each native job starts a fresh, ephemeral `codex exec` process with memory reads
